@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Try Out</title>
+<style>
+:root{--ink:#1b2a41;--bg:#eef3f7;--card:#fff;--line:#cfd9e3;--acc:#0e7c86;--ok:#1d8a4e;--okbg:#e3f5ea;--bad:#c23a2b;--badbg:#fbe6e3}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{font:700 1.05rem Georgia,serif;margin:0 auto 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.sub button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px;border-radius:6px;font:inherit;font-size:.9rem;cursor:pointer}
+.tabs button.on,.sub button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#score{font-size:.9rem}
+.view{display:none}.view.on{display:block}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;padding:14px;height:calc(100vh - 54px)}
+.pane{overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.pane h3{margin:0 0 8px;font-family:Georgia,serif}
+.sub{display:flex;gap:6px;margin-bottom:10px}
+.txt{font:1.05rem/1.7 Georgia,serif}
+.txt{counter-reset:pg}
+.txt p{margin:0 0 1.3rem}
+.txt p:not(.src){counter-increment:pg;position:relative;padding-left:2.4rem}
+.txt p:not(.src)::before{content:counter(pg);position:absolute;left:0;top:.25rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--acc);color:#fff;font:700 .85rem/1.7rem system-ui;text-align:center}
+.txt p.src{font-size:.9rem;color:#51627a;padding-top:.6rem;border-top:1px solid var(--line)}
+.post{border-left:4px solid var(--acc);padding:4px 10px;margin:10px 0;background:#f6fafb}
+.post b{display:block;font:700 1.15rem system-ui;margin-bottom:2px}
+.q{border-bottom:1px solid var(--line);padding:10px 0}
+.q p{margin:0 0 6px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:.95rem;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc);background:#f1fafb}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);max-width:min(560px,92vw);padding:12px 16px;border-radius:10px;color:#fff;box-shadow:0 6px 22px #0004;display:none;z-index:9;cursor:pointer}
+#toast.ok{background:var(--ok)}#toast.bad{background:var(--bad)}
+.vocab{max-width:820px;margin:0 auto;padding:16px}
+.vocab .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols button{display:block;width:100%;margin:5px 0;padding:8px;border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;cursor:pointer}
+.cols button.sel{border-color:var(--acc);background:#e3f4f6}
+.cols button.done{background:var(--okbg);border-color:var(--ok);cursor:default}
+.cols button.wrong{background:var(--badbg);border-color:var(--bad)}
+.hint{font-size:.85rem;color:#51627a}
+@media(max-width:800px){.split{display:block;height:auto}.pane{margin-bottom:12px}.pane.p{position:sticky;top:50px;max-height:42vh;z-index:3}}
+</style></head><body>
+<header><h1>Reading Try Out</h1>
+<div class="tabs" id="tabs"></div><span id="score">Score 0 / 20</span></header>
+
+<div class="view on" id="v0"><div class="vocab">
+<div class="card"><h3>Warm up: English to Indonesian</h3><p class="hint">Tap an English word, then its Indonesian meaning. Words go from familiar to rare.</p><div class="cols" id="m1"></div></div>
+<div class="card"><h3>Warm up: English synonyms</h3><p class="hint">Tap a word, then the word closest in meaning.</p><div class="cols" id="m2"></div></div>
+</div></div>
+
+<div class="view" id="v1"><div class="split"><div class="pane p"><h3>Part 1: Forum thread</h3><div class="txt" id="t1"></div></div><div class="pane" id="q1"></div></div></div>
+<div class="view" id="v2"><div class="split"><div class="pane p"><div class="sub" id="s2"></div><div class="txt" id="t2"></div></div><div class="pane" id="q2"></div></div></div>
+<div class="view" id="v3"><div class="split"><div class="pane p"><div class="sub" id="s3"></div><div class="txt" id="t3"></div></div><div class="pane" id="q3"></div></div></div>
+<div id="toast"></div>
+
+<script>
+const P1=`<p class="src"><i>Read the thread to answer questions 1 to 7.</i></p>
+<div class="post"><b>Maya L. Jul 16, 2025, 9:14 AM</b>Quitting sugar gradually worked best for me. Started with skipping sugary drinks, then weekday desserts. Now I don’t crave sweetness—I notice it. Like, really taste it. Bonus: my skin and sleep improved too.</div>
+<div class="post"><b>Dr. Imran Qureshi Jul 16, 2025, 9:31 AM</b>Gradual reduction is absolutely the safer route. Sugar withdrawal can mimic anxiety headaches, irritability, even nausea. You’re not weak; it’s your body rebalancing. Small steps are still progress.</div>
+<div class="post"><b>Jonas Jul 16, 2025, 10:02 AM</b>Maya+Doc: YES. After I swapped my post-workout shake for Greek yogurt+berries, my energy levelled out. It’s wild how processed sugar masks fatigue. Less sugar = more honest body signals.</div>
+<div class="post"><b>Aina Jul 16, 2025, 10:44 AM</b>Everyone’s focused on biology, which is fair—but sugar’s social too. <i>My grandma offers sweets as love.</i> Saying no feels… off. I’m learning to navigate health without rejecting tradition.</div>
+<div class="post"><b>Noor Jul 16, 2025, 11:15 AM</b>@Aina I feel that. Replaced store snacks with homemade banana muffins. Kids hated them—at first. Now they help bake. Not about “quitting” sugar, but owning the decision, not defaulting to it.</div>
+<div class="post"><b>Sam V. Jul 16, 2025, 11:47 AM</b>Can’t lie—every time I hear “quitting sugar,” I think of those mid-2000s diet forums. Funny how we circle back to trends. Also, unrelated but: anyone else feel like oranges have gotten more sour lately?</div>`;
+const P2=[["Text 1",`<p>Long-term exposure to outdoor air pollution, including car exhaust emissions, can be linked to an increased risk of dementia, according to a large-scale study. The Medical Research Council (MRC) Epidemiology Unit and University of Cambridge researchers said there was an "urgent need" for interventions to combat air pollution. They analysed 51 studies and data from more than 29 million people to discover links between dementia and three types of air pollutant.</p>
+<p>They said it was possible for pollutants to reach the brain directly or through the bloodstream, to cause widespread inflammation similar to that seen in lung and heart diseases. Previous studies have highlighted pollutants as a potential risk factor for dementia, but the strength of evidence has been varied.</p>
+<p>Dr Haneen Khreis, from the MRC Epidemiology Unit, said the research was further evidence to support that long-term exposure to outdoor air pollution was a risk factor for dementia in previously "healthy" adults. "Preventing dementia is not just the responsibility of healthcare: this study strengthens the case that urban planning, transport policy, and environmental regulation all have a significant role to play."</p><p class="src"><i>(Adapted from https://www.bbc.com/)</i></p>`],
+["Text 2",`<p>Air pollution has recently been identified as a risk factor for dementia, with several studies pointing the finger at a number of pollutants. However, the strength of evidence and ability to determine a causal effect has been varied.</p>
+<p>In a paper published on July 24 in <i>The Lancet Planetary Health</i>, a team led by researchers at the Medical Research Council (MRC) Epidemiology Unit, University of Cambridge, carried out a systematic review and meta-analysis of existing scientific literature to examine this link further. This approach allowed them to bring together studies that on their own may not provide sufficient evidence, and which sometimes disagree with each other, to provide more robust overarching conclusions.</p>
+<p>In total, the researchers included 51 studies, including data from more than 29 million participants, mostly from high-income countries. Of these, 34 papers were included in the meta-analysis: 15 originated in North America, 10 in Europe, seven in Asia, and two in Australia.</p>
+<p>The researchers found a positive and statistically-significant association between three types of air pollutant and dementia. Particulate matter with a diameter of 2.5 microns or less (PM2.5), a pollutant made up of tiny particles small enough that they can be inhaled deep into the lungs. These particles come from several sources, including vehicle emissions, power plants, industrial processes, wood burning stoves and fireplaces, and construction dust. They also form in the atmosphere because of complex chemical reactions involving other pollutants such as sulphur dioxide and nitrogen oxides. The particles can stay in the air for a long time and travel a long way from where they were produced.</p>
+<p>Nitrogen dioxide (NO2), one of the key pollutants that arise from burning fossil fuels. It is found in vehicle exhaust, especially diesel exhaust, and industrial emissions, as well as those from gas stoves and heaters. Exposure to high concentrations of nitrogen dioxide can irritate the respiratory system, worsening and inducing conditions like asthma and reducing lung function.</p>
+<p>Soot, from sources such as vehicle exhaust emissions and burning wood. It can trap heat and affect the climate. When inhaled, it can penetrate deep into the lungs, aggravating respiratory diseases and increasing the risk of heart problems.</p>`]];
+const P3=[["Text 1",`<p>K-dramas typically include "affective interludes," a key reason for the K-drama's immense popularity. Affective interludes are moments that make a bold spectacle of the heartfelt feelings of an individual or a group of characters. These private feelings may be nostalgic, romantic, despairing, grateful, or blissful and are given public expression through the aesthetics of television. A typical interlude begins with a slow tracking shot of a character deep in thought at a café or beneath a streetlamp in Seoul, cut with a view of their forlorn face, and crosscut with an image of their colleague or love interest. Another shot then triggers a flashback to a significant moment in the series.</p>
+<p>These sequences momentarily suspend the forward movement of the plot and thus often contain little dialogue. They function largely to elicit feelings of sympathy and affection from viewers, perhaps even inspiring them to cry (or cringe). In K-dramas such as <i>Stranger</i> and <i>Queen of Tears</i> viewers are invited to "feel the pain" of the characters and sense that they are deserving of love. Accompanying music is crucial for the affective interlude. Spare piano tones, string ostinatos, and songs with sentimental lyrics coordinate the emotions of the characters with those of the spectator.</p>
+<p>While the affective interlude is not unique to Korean cultural production, it exemplifies how image and narrative are marshaled in the service of the sincere emotional expression that is central to the K-drama's appeal. Affective interludes induce a perceived sense of intimacy with Korean culture, as viewers sympathize with and become more aware of Korea's social causes through the plots and settings of the K-drama.</p><p class="src"><i>(Adapted from https://gjia.georgetown.edu/)</i></p>`],
+["Text 2",`<p>While we may question their accuracy in depicting the reality of Korea, K-dramas are a major sympathetic draw for viewers around the globe. Their popularity has contributed to tourism in the country by millions of fans with many inspired to visit the locations featured in their favorite dramas and, for some women, to find romance. US college students, according to a recent study, cite their enthusiasm for K-pop and dramas as key motivating factors for learning the Korean language. K-drama viewers from South and Southeast Asia, Latin America, and the Middle East gravitate towards Korean television for their sincerity and stories that aspire toward social harmony and respect for family values. Viewers in the Arab world reportedly perceive Korean Confucian morals to be culturally proximate to those in traditional Islam. They recognize their own "resonating feelings" while watching Korean television, feelings that are integral to their everyday life.</p>
+<p>The power of the K-drama to produce sympathy abroad has inspired efforts to establish official cultural exchange programs, such as The Korean Foundation of International Cultural Exchange in Myanmar and Bangladesh. Korean cultural centers in India and Pakistan, under the auspices of the embassies in these respective countries, have deployed the appeal of K-dramas to foster greater understanding and exchange. The K-drama and the affective interludes that underpin them have played a key role in expanding cultural understanding and influence between Korea and these nations.</p>
+<p>When President Yoon Suk-yeol visited the United States in April of 2023, he met with state officials to reaffirm the long-standing US-ROK alliance. Notably, he also met with representatives from Paramount, NBCUniversal, Sony Pictures, and Disney to forge closer cultural ties between the media industries of the two nations. A meeting with Netflix co-CEO Ted Sarandos confirmed that the streaming giant will invest $2.5 billion in Korean dramas and movies over the next four years. A recent meeting between the chairman of Hybe, Korea's top talent agency, and United Arab Emirates President Mohamed bin Zayed Al Nahyan reiterated the close relationship between culture and politics in Korea. Korean popular culture can continue to mobilize public sentiment and emotionally inform Korea's political intentions on the global stage. South Korean officials and executives should continue to export Korean content in the age of streaming and global media platforms to promote Korean causes as sympathetic, particularly as South Korea begins to influence some of the world's most challenging issues.</p><p class="src"><i>(Adapted from https://gjia.georgetown.edu/)</i></p>`]];
+const Q=[
+["What does the thread mainly discuss?",["The importance of quitting sugar","Keeping balanced sugar intake","Why quitting sugar is difficult","The experience and results of quitting sugar","How to quit sugar slowly yet consistently"],3],
+["Who believed that sugary foods should not be seen only through the lens of diet and health?",["Sam V.","Aina","Noor","Maya L.","Jonas"],1],
+["What specific change did Jonas make that helped level out his energy?",["He tried to be more honest.","He listened to his body signals more.","He replaced store snacks with homemade muffins.","He started skipping sugary drinks and weekday desserts.","He transitioned to consuming Greek yogurt and berries."],4],
+["Which of the following statements best restates Aina's commentary?",["Reducing sugar intake is mostly about willpower and physical health.","Sugar cravings are often misunderstood and should be treated with more compassion.","Quitting sugar can be difficult when it's tied to one's cultural and emotional traditions.","Some people avoid sugar because they think it's disrespectful to their culture.","Healthier food choices always take priority over cultural practices involving sweets."],2],
+["Who posted the least relevant response?",["Sam V.","Maya L.","Noor","Jonas","Dr. Imran Qureshi"],0],
+["According to Dr. Imran Qureshi, sugar withdrawal presents itself in the form of indicators such as ….",["intense cravings, sharper focus, and better concentration","headaches, short temper, and feelings of nausea","improved sleep, smoother skin, and clear thinking","reduced appetite, stronger posture, and stable energy","muscle soreness, joint stiffness, and sudden weight gain"],1],
+["Based on Aina's comment, which inference can be reasonably drawn?",["She might have to adjust her sugar intake in a way that allows her to still consume it in social contexts.","She may prioritize her family’s traditions over her personal health in order to avoid offending loved ones.","She could be experiencing a sense of conflict between cultural expectations and her own dietary goals.","She appears to believe that rejecting sweets directly equates to rejecting her grandmother’s affection.","She is likely seeking a compromise that acknowledges the emotional value of sweets within her family."],0],
+["What is the main idea of Text 1?",["Long-term exposure to outdoor air pollution may increase the risk of dementia.","Pollutants can cause inflammation in the brain, lungs, and heart.","Urban planning and transport policies must prioritize reducing air pollution.","Dementia prevention should be the sole responsibility of the healthcare sector.","Researchers studied 51 reports involving more than 29 million people."],0],
+["The word <i>robust</i> in “This approach allowed them to bring together studies that on their own may not provide sufficient evidence, and which sometimes disagree with each other, to provide more robust overarching conclusions.” means ….",["strong and healthy","sturdy in construction","uncompromising and forceful","strong and rich in flavour or smell","able to withstand or overcome adverse conditions"],4],
+["Based on Text 1, preventing dementia is not solely the responsibility of healthcare, but also the responsibility of ….",["individual lifestyle changes, diet, and physical activity","environmental regulation, urban planning, and transport policy","schools, families, and healthcare providers","nutrition programs, exercise campaigns, and medical research","technology innovation, pharmaceutical companies, and hospitals"],1],
+["Which statement is TRUE about the three types of air pollutants found to have a statistically significant association with dementia?",["PM2.5 is mainly produced only by indoor cooking and has no link to industrial processes.","Soot particles are too large to enter the lungs and only affect the skin.","PM2.5 can remain in the air for a long time and travel far from where it was produced.","Exposure to nitrogen dioxide improves lung capacity and prevents asthma attacks.","Nitrogen dioxide primarily comes from natural sources such as volcanoes and forests."],2],
+["The word <i>it</i> in “When inhaled, it can penetrate deep into the lungs, aggravating respiratory diseases and increasing the risk of heart problems.” refers to ….",["vehicle exhaust","emissions","burning wood","soot","heat"],3],
+["How do Text 1 and Text 2 present similar ideas, and in what ways do they differ?",["Both texts emphasize that air pollution is linked to dementia, but Text 1 focuses more on the need for policy and healthcare interventions, while Text 2 provides detailed descriptions of specific pollutants and their sources.","Both texts argue that dementia is solely caused by air pollution, but Text 1 looks at the role of healthcare while Text 2 limits its discussion to laboratory experiments.","Both texts highlight air pollution as a potential risk factor for dementia, but Text 1 stresses the importance of preventing dementia through personal lifestyle choices, while Text 2 highlights how only Asian studies prove the connection.","Both texts present the association between dementia and air pollution, but Text 1 conveys the urgency of addressing the issue, while Text 2 explains the methodology of the study and elaborates on the pollutants involved.","Both texts suggest that air pollution can cause dementia, but Text 1 attributes the problem entirely to vehicle emissions, while Text 2 attributes it solely to industrial activity."],3],
+["The word <i>it</i> used in the first sentence of Text 1 Paragraph 3 refers to …",["interlude","affective interlude","cultural production","Korean cultural production","the spectator"],1],
+["The best word to replace the word <i>elicit</i> as it is used in Text 1 paragraph 2 sentence 2 is ….",["prevent","discourage","evoke","obtain","extract"],2],
+["What is the main idea of Text 1?",["Affective interludes are instances that vividly showcase the deep emotions of one or more characters.","The affective interlude is not unique to Korean cultural production because it is also in shows produced by other countries.","Affective interludes exemplify how visual storytelling and narrative work together to create sincere emotional expressions, enhancing viewers' connection to Korean culture and social issues.","Affective interludes in K-dramas, characterized by emotionally charged, visually expressive moments, are central to their appeal by fostering intimacy and sympathy between viewers and the characters.","Affective interludes temporarily pause the plot, relying on minimal dialogue and impactful visuals to evoke empathy and emotional responses from viewers."],3],
+["According to Text 2, Korean televisions display ... that viewers in the Arab world consider as culturally similar to their traditional Islamic values.",["resonating feelings","everyday life","morals","traditional morals","Confucian sentiments"],4],
+["Which statement is TRUE based on Text 2?",["Viewers in the Arab world are stunned at how incredibly different the moral values are in Korea to theirs.","Surprisingly K-drama has little to no influence in inspiring efforts to establish any legitimate cultural exchange programs.","Tourism in Korea experiences an uptick in popularity since K-drama makes people want to visit the places they see in it hoping to find love.","Korean popular culture is unlikely to influence public sentiment or shape Korea's political intentions on the global stage.","A meeting with Netflix co-CEO Ted Sarandos revealed that the streaming platform has no plans to invest in Korean dramas and movies over the next four years."],2],
+["Netflix is mentioned in Text 2 ….",["to show where K-dramas are available for viewing","to explain why K-drama has gained so much traction worldwide","to emphasize the company's interest in showing K-drama for the first time","to highlight its significant investment in Korean dramas and movies for years to come","to provide an example of a company that has not shown clear interest in investing in Korean dramas"],3],
+["Which statement is TRUE regarding the commonality between Text 1 and Text 2?",["Both Text 1 and Text 2 discuss the accuracy of K-dramas in representing the societal realities of contemporary Korea, arguing that K-dramas are valued for their authentic portrayals of Korean life.","Both Text 1 and Text 2 highlight the role of K-dramas in inspiring non-Korean audiences to learn the Korean language, illustrating the global cultural influence of Korean media.","Both Text 1 and Text 2 emphasize the role of K-dramas as a driving force behind international tourism to Korea, attracting viewers who are eager to visit the locations featured in the series and experience Korean culture firsthand.","Both Text 1 and Text 2 explore the emotional resonance and significance of affective interludes in K-dramas, emphasizing how these moments heighten the viewer's emotional connection to characters and deepen audience engagement.","Both Text 1 and Text 2 primarily focus on the international expansion of K-dramas, with special attention to the business deals, diplomatic relations, and economic influence these dramas are exerting on the global stage, particularly through partnerships with international media companies."],3]];
+const L="ABCDE";let score=0,done=0;
+const $=id=>document.getElementById(id);
+// tabs
+["Vocabulary","Part 1","Part 2","Part 3"].forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>show(i);b.id="tb"+i;$("tabs").append(b)});
+function show(i){for(let k=0;k<4;k++){$("v"+k).classList.toggle("on",k==i);$("tb"+k).classList.toggle("on",k==i)}window.scrollTo(0,0)}
+// passages
+$("t1").innerHTML=P1;
+function texts(n,arr){const s=$("s"+n),t=$("t"+n);arr.forEach((x,i)=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>{[...s.children].forEach(c=>c.classList.remove("on"));b.classList.add("on");t.innerHTML=x[1];t.parentNode.scrollTop=0};s.append(b);if(!i)b.click()})}
+texts(2,P2);texts(3,P3);
+// questions
+const toast=$("toast");let tt;
+function pop(ok,msg){toast.className=ok?"ok":"bad";toast.innerHTML=msg;toast.style.display="block";clearTimeout(tt);tt=setTimeout(()=>toast.style.display="none",6000)}
+toast.onclick=()=>toast.style.display="none";
+Q.forEach((q,i)=>{const n=i+1,part=n<=7?1:n<=13?2:3,box=document.createElement("div");box.className="q";
+box.innerHTML=`<p>${n}. ${q[0]}</p>`;
+q[1].forEach((o,j)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<b>${L[j]}.</b> ${o}`;
+b.onclick=()=>{const bs=box.querySelectorAll(".opt");bs.forEach(x=>x.disabled=true);bs[q[2]].classList.add("ok");done++;
+if(j==q[2]){score++;pop(true,`✓ Correct! Answer ${L[j]}`)}else{b.classList.add("bad");pop(false,`✗ Not quite. The correct answer is <b>${L[q[2]]}</b>: ${q[1][q[2]]}`)}
+$("score").textContent=`Score ${score} / 20 (${done} answered)`};box.append(b)});
+$("q"+part).append(box)});
+$("q2").prepend(Object.assign(document.createElement("h3"),{textContent:"Part 2: Questions 8 to 13"}));
+$("q3").prepend(Object.assign(document.createElement("h3"),{textContent:"Part 3: Questions 14 to 20"}));
+$("q1").prepend(Object.assign(document.createElement("h3"),{textContent:"Part 1: Questions 1 to 7"}));
+// matching
+function match(id,pairs){const el=$(id),l=document.createElement("div"),r=document.createElement("div");
+const sh=[...pairs.keys()].sort(()=>Math.random()-.5);let sel=null;
+pairs.forEach((p,i)=>{const b=document.createElement("button");b.textContent=p[0];b.dataset.i=i;b.onclick=()=>{if(b.classList.contains("done"))return;l.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b};l.append(b)});
+sh.forEach(i=>{const b=document.createElement("button");b.textContent=pairs[i][1];b.dataset.i=i;b.onclick=()=>{if(!sel||b.classList.contains("done"))return;
+if(sel.dataset.i==b.dataset.i){sel.className="done";b.className="done";sel=null}else{b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),600)}};r.append(b)});
+el.append(l,r)}
+match("m1",[["gradual","bertahap"],["crave","mengidam"],["fatigue","kelelahan"],["inflammation","peradangan"],["penetrate","menembus"],["aggravate","memperparah"],["forlorn","sedih dan kesepian"],["gravitate","tertarik, cenderung ke"]]);
+match("m2",[["sufficient","enough"],["mimic","imitate"],["sincere","genuine"],["urgent","pressing"],["foster","encourage"],["integral","essential"],["proximate","close"],["overarching","comprehensive"]]);
+show(0);
+</script></body></html>
