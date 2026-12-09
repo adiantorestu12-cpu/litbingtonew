@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active and Passive Voice, Gerund and To Infinitive | Afterskulz</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#16213a;--mut:#5b6785;--card:#fff;--line:#dbe2f0;
+--S:#1c6ee0;--V:#e03131;--O:#2b9a46;--B:#ee8800;--A:#7048e8;--G:#0e9c88;--T:#c2308a;--N:#5a6b8c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:28px 20px 22px}
+.wrap{max-width:940px;margin:0 auto}
+h1{margin:0 0 4px;font:800 clamp(26px,5vw,40px)/1.15 Georgia,"Times New Roman",serif}
+header p{margin:0 0 16px;color:#b9c4e0}
+#legend{display:flex;flex-wrap:wrap;gap:8px}
+.c{display:inline-block;padding:3px 10px;border-radius:8px;font-weight:700;border-bottom:4px solid;margin:2px}
+.S{background:#e3eeff;color:#124fa8;border-color:var(--S)}
+.V{background:#ffe6e6;color:#a81f1f;border-color:var(--V)}
+.O{background:#e1f5e6;color:#1c6e32;border-color:var(--O)}
+.B{background:#fff0d9;color:#a35c00;border-color:var(--B)}
+.A{background:#ece6ff;color:#4d2eb3;border-color:var(--A)}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:6px;padding:8px 14px}
+nav button{flex:1;border:0;background:none;padding:10px;font:700 15px inherit;font-family:inherit;color:var(--mut);border-radius:10px;cursor:pointer}
+nav button.on{background:var(--ink);color:#fff}
+button:focus-visible{outline:3px solid var(--S);outline-offset:2px}
+main{max-width:940px;margin:0 auto;padding:22px 16px 60px}
+h2{font:800 24px Georgia,serif;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tabs button,.go{border:2px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.tabs button.on,.go{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;min-height:50px;font-size:20px}
+.lab{font-size:13px;font-weight:700;color:var(--mut);margin:12px 0 2px}
+.fm{font-size:14px}
+.fm .c{font-size:13px}
+.pop .c{animation:pop .45s both}
+.pop .c:nth-child(2){animation-delay:.12s}.pop .c:nth-child(3){animation-delay:.24s}.pop .c:nth-child(4){animation-delay:.36s}
+@keyframes pop{from{opacity:0;transform:translateY(-14px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pop .c{animation:none}}
+ol.st{margin:8px 0 0;padding-left:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.g{border-top:8px solid var(--G)}.t{border-top:8px solid var(--T)}.n{border-top:8px solid var(--N)}
+.sig{padding:9px 0;border-bottom:1px dashed var(--line)}.sig:last-child{border:0}
+.sig em{display:block;color:var(--mut);font-size:14px;font-style:normal}
+.gw{color:var(--G);font-weight:800}.tw{color:var(--T);font-weight:800}
+.chips span{display:inline-block;margin:2px;padding:2px 9px;border-radius:999px;font-size:14px;font-weight:600}
+.g .chips span{background:#dcf5f0;color:#0a6b5d}.t .chips span{background:#fbe3f1;color:#8e1f63}
+.pool,.ans{display:flex;flex-wrap:wrap;min-height:52px;padding:6px;border-radius:12px}
+.ans{border:2px dashed var(--line);margin:8px 0}
+.pool .c,.ans .c{cursor:pointer;font-family:inherit;font-size:17px}
+.msg{font-weight:800;min-height:24px}.ok{color:var(--O)}.bad{color:var(--V)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.opts button.right{background:#e1f5e6;border-color:var(--O)}.opts button.wrong{background:#ffe6e6;border-color:var(--V)}
+.q b{color:var(--B);background:#fff0d9;padding:0 4px;border-radius:4px}
+#score{font-weight:800;font-size:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Active and Passive Voice, Gerund and To Infinitive</h1>
+<p>Afterskulz grammar lab. The colors follow the words, so you can see where each part moves.</p>
+<div id="legend"></div>
+</div></header>
+<nav><div class="wrap">
+<button class="on" data-t="lab">Pattern Lab</button><button data-t="sig">Signal Guide</button><button data-t="prac">Practice</button>
+</div></nav>
+<main>
+<section id="lab">
+<h2>Active to Passive</h2>
+<p>Pick a tense, then press Transform. The object jumps to the front, <i>be</i> changes with the tense, the main verb becomes V3, and the doer moves behind <i>by</i>.</p>
+<div class="tabs" id="tenses"></div>
+<div class="card">
+<div class="lab">ACTIVE PATTERN</div><div class="row fm" id="af"></div>
+<div class="lab">ACTIVE SENTENCE</div><div class="row" id="as"></div>
+<p><button class="go" id="flip">Transform to passive</button></p>
+<div id="pw" hidden>
+<div class="lab">PASSIVE SENTENCE</div><div class="row pop" id="ps"></div>
+<div class="lab">PASSIVE PATTERN</div><div class="row fm" id="pf"></div>
+<ol class="st"><li>Move the object to the front.</li><li>Use the right form of <i>be</i> for the tense (add <i>being</i> in continuous tenses).</li><li>Change the main verb to V3.</li><li>Add <i>by</i> + doer, or drop it when the doer is unknown or unimportant.</li></ol>
+</div></div>
+</section>
+
+<section id="sig" hidden>
+<h2>Gerund or To Infinitive?</h2>
+<p>Look for the signal before the verb. The signal tells you the form.</p>
+<div class="two">
+<div class="card g"><h2 class="gw">Gerund (V-ing)</h2>
+<div class="sig"><b>After a preposition</b>: after, before, in, on, at, by, without, about, of, for, from, with<em>After finishing the test, we went home. She left without saying goodbye.</em></div>
+<div class="sig"><b>Adjective or verb + preposition</b>: interested in, good at, afraid of, tired of<em>He is good at solving problems.</em></div>
+<div class="sig"><b>To as a preposition</b>: look forward to, be used to, get used to<em>I look forward to meeting you. (A noun can follow it: look forward to it.)</em></div>
+<div class="sig"><b>Verb as the subject</b><em>Reading improves vocabulary.</em></div>
+<div class="sig"><b>Fixed expressions</b>: can't help, it's no use, it's worth, be busy, spend time, have trouble, go + activity<em>It is worth trying. We go swimming on Sundays.</em></div>
+<div class="sig"><b>Always a gerund after</b><div class="chips"><span>enjoy</span><span>avoid</span><span>finish</span><span>mind</span><span>suggest</span><span>consider</span><span>keep</span><span>practice</span><span>admit</span><span>postpone</span></div></div>
+</div>
+<div class="card t"><h2 class="tw">To Infinitive</h2>
+<div class="sig"><b>Purpose</b>, the answer to "why?": to, in order to, so as to<em>He studies hard to pass the exam.</em></div>
+<div class="sig"><b>Adjectives</b>: glad, happy, ready, easy, difficult, important, possible<em>It is important to sleep early.</em></div>
+<div class="sig"><b>Too and enough</b><em>The soup is too hot to eat. He is old enough to vote.</em></div>
+<div class="sig"><b>Question words</b>: what, where, how, when, which, whether<em>I don't know what to say.</em></div>
+<div class="sig"><b>Object + verb</b>: tell, ask, advise, allow, invite, remind, teach, order, warn<em>My teacher advised me to read more.</em></div>
+<div class="sig"><b>The first, the last, the only</b>, and <b>would like</b><em>She was the first to arrive. I would like to join.</em></div>
+<div class="sig"><b>Always a to infinitive after</b><div class="chips"><span>want</span><span>decide</span><span>hope</span><span>plan</span><span>agree</span><span>promise</span><span>refuse</span><span>manage</span><span>afford</span><span>need</span></div></div>
+</div></div>
+<div class="card n"><h2>Bare infinitive and the verb help</h2>
+<p><b>Bare infinitive</b> (no <i>to</i>) follows modals (can, must, should, will) and make, let, have + object: <i>My mother let me go.</i></p>
+<p><b>Help</b> + object takes a bare or a to infinitive. Both are correct: <i>I can help you look for it. I can help you to look for it.</i> But "I can help looking" is wrong. The fixed expression <i>can't help</i> + V-ing means "cannot stop yourself": <i>I can't help laughing.</i></p></div>
+</section>
+
+<section id="prac" hidden>
+<h2>Build the Passive</h2>
+<p>Read the active sentence, then tap the colored blocks in the right order. Tap a block in the answer to take it back.</p>
+<div id="build"></div>
+<h2 style="margin-top:32px">Signal Spotter</h2>
+<p>Which form completes the sentence? The orange word is the signal. <span id="score"></span></p>
+<div id="spot"></div>
+</section>
+</main>
+<script>
+const R={S:"Subject",V:"Verb",O:"Object",B:"be / auxiliary",A:"by + doer"};
+const ch=(r,t)=>`<span class="c ${r}">${t}</span>`;
+const $=id=>document.getElementById(id);
+$("legend").innerHTML=Object.entries(R).map(([k,v])=>ch(k,v)).join("");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ ["lab","sig","prac"].forEach(i=>$(i).hidden=i!==b.dataset.t)});
+const T=[
+{n:"Simple present",a:[["S","Rina"],["V","writes"],["O","the report"]],p:[["O","The report"],["B","is"],["V","written"],["A","by Rina"]],
+ af:[["S","Subject"],["V","V1 (s/es)"],["O","Object"]],pf:[["O","Object"],["B","am / is / are"],["V","V3"],["A","by + Subject"]]},
+{n:"Present continuous",a:[["S","The chef"],["B","is"],["V","cooking"],["O","dinner"]],p:[["O","Dinner"],["B","is being"],["V","cooked"],["A","by the chef"]],
+ af:[["S","Subject"],["B","am / is / are"],["V","V-ing"],["O","Object"]],pf:[["O","Object"],["B","am / is / are + being"],["V","V3"],["A","by + Subject"]]},
+{n:"Simple past",a:[["S","Dika"],["V","broke"],["O","the window"]],p:[["O","The window"],["B","was"],["V","broken"],["A","by Dika"]],
+ af:[["S","Subject"],["V","V2"],["O","Object"]],pf:[["O","Object"],["B","was / were"],["V","V3"],["A","by + Subject"]]},
+{n:"Past continuous",a:[["S","They"],["B","were"],["V","repairing"],["O","the road"]],p:[["O","The road"],["B","was being"],["V","repaired"],["A","by them"]],
+ af:[["S","Subject"],["B","was / were"],["V","V-ing"],["O","Object"]],pf:[["O","Object"],["B","was / were + being"],["V","V3"],["A","by + Subject"]]}];
+const row=a=>a.map(([r,t])=>ch(r,t)).join("");
+let ti=0;
+function show(){const t=T[ti];
+ $("tenses").innerHTML=T.map((x,i)=>`<button class="${i==ti?"on":""}" data-i="${i}">${x.n}</button>`).join("");
+ $("tenses").querySelectorAll("button").forEach(b=>b.onclick=()=>{ti=+b.dataset.i;$("pw").hidden=true;$("flip").textContent="Transform to passive";show()});
+ $("af").innerHTML=row(t.af);$("as").innerHTML=row(t.a)+".";
+ $("ps").innerHTML=row(t.p)+".";$("pf").innerHTML=row(t.pf)}
+$("flip").onclick=()=>{const h=$("pw").hidden;$("pw").hidden=!h;$("flip").textContent=h?"Back to active":"Transform to passive";
+ if(h){$("ps").classList.remove("pop");void $("ps").offsetWidth;$("ps").classList.add("pop")}};
+show();
+/* Build the passive */
+const B=[
+{a:[["S","The students"],["V","clean"],["O","the classroom"]],p:[["O","The classroom"],["B","is"],["V","cleaned"],["A","by the students"]]},
+{a:[["S","The teacher"],["B","is"],["V","explaining"],["O","the new lesson"]],p:[["O","The new lesson"],["B","is being"],["V","explained"],["A","by the teacher"]]},
+{a:[["S","My uncle"],["V","painted"],["O","this house"]],p:[["O","This house"],["B","was"],["V","painted"],["A","by my uncle"]]},
+{a:[["S","The technicians"],["B","were"],["V","checking"],["O","the machines"]],p:[["O","The machines"],["B","were being"],["V","checked"],["A","by the technicians"]]}];
+B.forEach((q,n)=>{const d=document.createElement("div");d.className="card";
+ const order=[2,0,3,1].map(i=>i<q.p.length?i:0);let pool=[...new Set(order)].map(i=>i),ans=[];
+ pool=[...q.p.keys()].sort((x,y)=>((x*7+n*3)%5)-((y*7+n*3)%5));
+ function draw(){
+  const done=ans.length==q.p.length,ok=done&&ans.every((x,i)=>x==i);
+  d.innerHTML=`<div class="lab">ACTIVE (${n+1})</div><div class="row">${row(q.a)}.</div><div class="ans">${ans.map(i=>`<button class="c ${q.p[i][0]}" data-a="${i}">${q.p[i][1]}</button>`).join("")}</div><div class="pool">${pool.map(i=>`<button class="c ${q.p[i][0]}" data-p="${i}">${q.p[i][1]}</button>`).join("")}</div><div class="msg ${ok?"ok":"bad"}">${done?(ok?"Correct! Object, be, V3, by + doer.":"Not yet. Tap blocks to take them back and try again."):""}</div>`;
+  d.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const i=+b.dataset.p;pool=pool.filter(x=>x!=i);ans.push(i);draw()});
+  d.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const i=+b.dataset.a;ans=ans.filter(x=>x!=i);pool.push(i);draw()})}
+ draw();$("build").appendChild(d)});
+/* Signal spotter */
+const Q=[
+["She left <b>without</b> ____ (say) goodbye.","g","Without is a preposition, so a gerund follows: saying."],
+["We <b>hope</b> ____ (visit) Bali next month.","t","Hope is always followed by a to infinitive: to visit."],
+["He studies hard ____ (pass) the exam.","t","<b>Purpose</b> (the answer to why) takes a to infinitive: to pass."],
+["My mother <b>let</b> me ____ (go) to the concert.","b","Let + object takes a bare infinitive: go."],
+["I look forward <b>to</b> ____ (see) you.","g","Here to is a preposition (look forward to it), so use a gerund: seeing."],
+["The soup is <b>too</b> hot ____ (eat).","t","Too + adjective takes a to infinitive: to eat."],
+["Dina <b>enjoys</b> ____ (listen) to podcasts.","g","Enjoy is always followed by a gerund: listening."],
+["Can you <b>help</b> me ____ (find) my keys?","bt","Help + object takes a bare or a to infinitive: find or to find."]];
+const N={g:"Gerund (V-ing)",t:"To infinitive",b:"Bare infinitive"};let sc=0,dn=0;
+function sco(){$("score").textContent=`Score: ${sc} / ${Q.length}`}sco();
+Q.forEach(([s,a,w])=>{const d=document.createElement("div");d.className="card q";let used=false;
+ d.innerHTML=`<div style="font-size:18px">${s}</div><div class="opts">${Object.entries(N).map(([k,v])=>`<button data-k="${k}">${v}</button>`).join("")}</div><div class="msg"></div>`;
+ d.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(used)return;used=true;const k=b.dataset.k,good=a.includes(k);
+  b.classList.add(good?"right":"wrong");if(good)sc++;sco();
+  d.querySelector(".msg").className="msg "+(good?"ok":"bad");d.querySelector(".msg").innerHTML=(good?"Correct. ":"Not quite. ")+w});
+ $("spot").appendChild(d)});
+</script>
+</body>
+</html>
