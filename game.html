@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Sprint</title>
+<meta name="claude:search" content="A classroom English vocabulary game. Students tap every adjective that fits an emoji picture, then race through synonym, antonym and missing-word questions. Each student plays once by name and scores go on a top ten leaderboard. Similar to a timed vocabulary quiz.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e6f0f6;--card:#fff;--ink:#12263a;--mute:#4a6073;--accent:#0b6e8a;--btn:#d3e6ef;--btnh:#bcd8e6;--ok:#b9e6c5;--no:#f4bdbd;--line:#d5e1ea;--hi:#fff1a8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a24;--card:#16293a;--ink:#e8f1f8;--mute:#9db3c4;--accent:#4cc3e0;--btn:#223d52;--btnh:#2d4f68;--ok:#1f5a37;--no:#6b2a2a;--line:#2a4358;--hi:#4a4210;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a24;--card:#16293a;--ink:#e8f1f8;--mute:#9db3c4;--accent:#4cc3e0;--btn:#223d52;--btnh:#2d4f68;--ok:#1f5a37;--no:#6b2a2a;--line:#2a4358;--hi:#4a4210;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;text-align:center;padding:16px}
+#box{max-width:640px;margin:0 auto;background:var(--card);border-radius:14px;padding:20px;border:1px solid var(--line)}
+#bar{display:flex;justify-content:space-between;font-weight:700;font-size:20px;min-height:28px}
+h1{font-size:34px;margin:8px 0}h2{margin:6px 0}h3{margin:14px 0 8px}
+p{color:var(--mute);line-height:1.5;max-width:60ch;margin:8px auto}
+#pic{font-size:96px;line-height:1.1;margin:6px 0}
+button{font:inherit;font-size:20px;margin:5px;padding:12px 18px;border:0;border-radius:10px;background:var(--btn);color:var(--ink);cursor:pointer}
+button:hover{background:var(--btnh)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.go{background:var(--accent);color:var(--card);font-weight:700}
+input{font:inherit;font-size:20px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(320px,80%)}
+.q{font-size:24px;margin:16px 0}
+.note{font-size:15px;color:var(--mute)}
+#err{color:#c0392b;min-height:22px;font-weight:600}
+.tw{overflow-x:auto}
+table{margin:0 auto;border-collapse:collapse;width:100%;max-width:460px}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+tr.me{background:var(--hi);font-weight:700}
+.link{font-size:14px;background:none;color:var(--mute);text-decoration:underline;padding:4px}
+</style></head><body>
+<div id="box"><div id="bar"><span id="rnd"></span><span id="time"></span><span id="score"></span></div><div id="main"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="wordSprintLitbing";let mem="[]",score=0,timer=null,player="";
+function board(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){try{return JSON.parse(mem)}catch(x){return[]}}}
+function save(b){mem=JSON.stringify(b);try{localStorage.setItem(KEY,mem)}catch(e){}}
+
+const pics=[
+{p:"🌊",good:["immense","turbulent","saline","powerful"],bad:["arid","minute","rigid","barren"]},
+{p:"🏜️",good:["arid","barren","scorching","scarce"],bad:["fertile","abundant","humid","lush"]},
+{p:"🌧️",good:["torrential","damp","gloomy","hazardous"],bad:["parched","radiant","cheerful","scorching"]},
+{p:"👻",good:["eerie","mysterious","supernatural","spooky"],bad:["ordinary","cheerful","tangible","scientific"]},
+{p:"🔬",good:["minute","precise","analytical","scientific"],bad:["vague","enormous","careless","supernatural"]},
+{p:"⚗️",good:["volatile","reactive","hazardous","experimental"],bad:["edible","fluffy","fertile","harmless"]},
+{p:"💰",good:["valuable","wealthy","profitable","precious"],bad:["worthless","bankrupt","humid","eerie"]},
+{p:"📉",good:["declining","decreasing","downward","plummeting"],bad:["soaring","rising","upward","surging"]},
+{p:"📈",good:["increasing","rising","soaring","upward"],bad:["declining","plummeting","shrinking","downward"]},
+{p:"🏦",good:["secure","financial","reliable","official"],bad:["edible","wild","eerie","nocturnal"]},
+{p:"🌋",good:["erupting","hazardous","molten","explosive"],bad:["frozen","tranquil","harmless","soggy"]},
+{p:"🏔️",good:["towering","rugged","steep","majestic"],bad:["flat","tiny","tropical","murky"]},
+{p:"🌳",good:["dense","lush","tall","verdant"],bad:["barren","arid","tiny","metallic"]},
+{p:"🌙",good:["nocturnal","dim","silent","distant"],bad:["scorching","noisy","radiant","crowded"]},
+{p:"🏙️",good:["crowded","bustling","modern","congested"],bad:["deserted","rural","silent","primitive"]},
+{p:"💻",good:["digital","online","interactive","portable"],bad:["manual","ancient","edible","organic"]},
+{p:"📚",good:["scholarly","quiet","informative","extensive"],bad:["noisy","rowdy","edible","barren"]},
+{p:"🏥",good:["sterile","urgent","medical","hygienic"],bad:["filthy","rural","fertile","careless"]},
+{p:"🐢",good:["ancient","slow","patient","durable"],bad:["rapid","aggressive","agile","noisy"]},
+{p:"🔥",good:["blazing","hazardous","intense","scorching"],bad:["frosty","tranquil","damp","harmless"]},
+{p:"🌍",good:["global","environmental","fragile","vast"],bad:["microscopic","edible","trivial","personal"]},
+{p:"🌡️",good:["scorching","rising","extreme","sweltering"],bad:["frosty","freezing","chilly","icy"]},
+{p:"☀️",good:["radiant","scorching","brilliant","blazing"],bad:["dim","gloomy","frosty","murky"]},
+{p:"🌪️",good:["violent","destructive","swirling","hazardous"],bad:["gentle","calm","tranquil","harmless"]},
+{p:"🐟",good:["aquatic","slippery","abundant","nutritious"],bad:["arid","feathered","urban","flammable"]},
+{p:"🌾",good:["fertile","golden","abundant","agricultural"],bad:["barren","frosty","metallic","urban"]},
+{p:"⛽",good:["flammable","costly","volatile","hazardous"],bad:["edible","fragile","fertile","eerie"]},
+{p:"🔋",good:["rechargeable","portable","electric","compact"],bad:["edible","fertile","rural","verdant"]},
+{p:"📱",good:["viral","instant","interactive","addictive"],bad:["ancient","manual","edible","barren"]},
+{p:"🧬",good:["genetic","microscopic","complex","scientific"],bad:["edible","enormous","vague","careless"]},
+{p:"🩺",good:["medical","professional","caring","skilled"],bad:["careless","filthy","rowdy","ignorant"]},
+{p:"🏫",good:["educational","crowded","busy","disciplined"],bad:["deserted","wild","edible","nocturnal"]},
+{p:"🗺️",good:["detailed","geographic","accurate","informative"],bad:["vague","edible","musical","careless"]},
+{p:"📰",good:["informative","reliable","current","printed"],bad:["edible","fictional","musical","noisy"]},
+{p:"🎓",good:["academic","proud","formal","successful"],bad:["careless","idle","hostile","edible"]},
+{p:"🚗",good:["speedy","noisy","polluting","mechanical"],bad:["silent","organic","edible","ancient"]},
+{p:"🌴",good:["tropical","humid","lush","serene"],bad:["frosty","arid","barren","congested"]},
+{p:"⏳",good:["urgent","limited","fleeting","precise"],bad:["endless","abundant","permanent","careless"]},
+{p:"⚖️",good:["fair","legal","official","serious"],bad:["biased","careless","edible","wild"]},
+{p:"🧩",good:["complex","puzzling","mysterious","challenging"],bad:["obvious","trivial","effortless","edible"]}
+];
+
+const tasks=[
+{w:"scarce",syn:["rare","plentiful","costly"],sa:"rare",ant:["abundant","limited","valuable"],aa:"abundant",gap:"Clean water is ___ in dry regions.",go:["scarce","endless","tasty"],ga:"scarce"},
+{w:"hazardous",syn:["dangerous","harmless","ordinary"],sa:"dangerous",ant:["safe","risky","toxic"],aa:"safe",gap:"Some chemicals are ___ if you touch them.",go:["hazardous","delicious","fragile"],ga:"hazardous"},
+{w:"abundant",syn:["plentiful","rare","tiny"],sa:"plentiful",ant:["scarce","huge","rich"],aa:"scarce",gap:"Rice is ___ in many parts of Java.",go:["abundant","absent","dangerous"],ga:"abundant"},
+{w:"ancient",syn:["very old","brand new","broken"],sa:"very old",ant:["modern","historic","dusty"],aa:"modern",gap:"Borobudur is an ___ temple.",go:["ancient","empty","angry"],ga:"ancient"},
+{w:"mysterious",syn:["puzzling","obvious","careless"],sa:"puzzling",ant:["obvious","hidden","eerie"],aa:"obvious",gap:"Many people are fascinated by ___ events that science cannot explain.",go:["mysterious","ordinary","cheerful"],ga:"mysterious"},
+{w:"decline",syn:["decrease","expand","repeat"],sa:"decrease",ant:["increase","reduce","fall"],aa:"increase",gap:"Sales began to ___ after the crisis.",go:["decline","bloom","argue"],ga:"decline"},
+{w:"crucial",syn:["essential","minor","slow"],sa:"essential",ant:["trivial","urgent","vital"],aa:"trivial",gap:"Sleep is ___ for good health.",go:["crucial","optional","silent"],ga:"crucial"},
+{w:"reliable",syn:["trustworthy","careless","clumsy"],sa:"trustworthy",ant:["unreliable","accurate","steady"],aa:"unreliable",gap:"Always use a ___ source when you write an essay.",go:["reliable","fragile","noisy"],ga:"reliable"},
+{w:"vast",syn:["huge","tiny","narrow"],sa:"huge",ant:["narrow","enormous","deep"],aa:"narrow",gap:"The Pacific is a ___ ocean.",go:["vast","minute","silent"],ga:"vast"},
+{w:"fragile",syn:["delicate","sturdy","heavy"],sa:"delicate",ant:["sturdy","thin","light"],aa:"sturdy",gap:"Please be careful with the ___ glass.",go:["fragile","edible","rapid"],ga:"fragile"},
+{w:"evident",syn:["obvious","hidden","rare"],sa:"obvious",ant:["unclear","clear","visible"],aa:"unclear",gap:"It is ___ that regular practice improves speaking.",go:["evident","scarce","fragile"],ga:"evident"},
+{w:"significant",syn:["important","minor","careless"],sa:"important",ant:["insignificant","major","notable"],aa:"insignificant",gap:"The study found a ___ increase in sales.",go:["significant","silent","fragile"],ga:"significant"},
+{w:"widespread",syn:["common","rare","local"],sa:"common",ant:["limited","general","popular"],aa:"limited",gap:"Flooding was ___ across the region.",go:["widespread","fragile","silent"],ga:"widespread"},
+{w:"persuade",syn:["convince","force","ignore"],sa:"convince",ant:["discourage","encourage","invite"],aa:"discourage",gap:"She tried to ___ her friends to join the club.",go:["persuade","scare","punish"],ga:"persuade"},
+{w:"conceal",syn:["hide","reveal","create"],sa:"hide",ant:["reveal","protect","cover"],aa:"reveal",gap:"The company tried to ___ the mistake.",go:["conceal","celebrate","measure"],ga:"conceal"},
+{w:"enormous",syn:["gigantic","tiny","slight"],sa:"gigantic",ant:["tiny","heavy","tall"],aa:"tiny",gap:"An ___ wave hit the shore.",go:["enormous","edible","fragile"],ga:"enormous"},
+{w:"prohibit",syn:["forbid","allow","delay"],sa:"forbid",ant:["permit","ban","punish"],aa:"permit",gap:"The school rules ___ phones in class.",go:["prohibit","reward","decorate"],ga:"prohibit"},
+{w:"gradual",syn:["slow and steady","sudden","violent"],sa:"slow and steady",ant:["sudden","slow","steady"],aa:"sudden",gap:"There has been a ___ improvement in his grades.",go:["gradual","hostile","ancient"],ga:"gradual"},
+{w:"genuine",syn:["real","fake","careless"],sa:"real",ant:["fake","honest","valuable"],aa:"fake",gap:"Check whether the sample is ___ or an imitation.",go:["genuine","fragile","silent"],ga:"genuine"},
+{w:"diminish",syn:["reduce","grow","repeat"],sa:"reduce",ant:["increase","shrink","fade"],aa:"increase",gap:"Vaccines ___ the risk of serious illness.",go:["diminish","invite","celebrate"],ga:"diminish"},
+{w:"obstacle",syn:["barrier","benefit","reward"],sa:"barrier",ant:["advantage","challenge","difficulty"],aa:"advantage",gap:"Lack of money can be a major ___ to education.",go:["obstacle","souvenir","habit"],ga:"obstacle"},
+{w:"consume",syn:["use up","produce","save"],sa:"use up",ant:["produce","eat","drink"],aa:"produce",gap:"Cars ___ a lot of fuel in heavy traffic.",go:["consume","paint","admire"],ga:"consume"},
+{w:"accurate",syn:["precise","vague","careless"],sa:"precise",ant:["inaccurate","exact","detailed"],aa:"inaccurate",gap:"The map was ___, so we found the village easily.",go:["accurate","fragile","hostile"],ga:"accurate"},
+{w:"temporary",syn:["short-term","permanent","endless"],sa:"short-term",ant:["permanent","brief","quick"],aa:"permanent",gap:"This is a ___ solution, not a long-term one.",go:["temporary","enormous","fragile"],ga:"temporary"}
+];
+
+function setScore(n){score+=n;$("#score").textContent="Score: "+score}
+function run(sec,end){clearInterval(timer);let t=sec;$("#time").textContent="⏱ "+t;
+ timer=setInterval(()=>{t--;$("#time").textContent="⏱ "+t;if(t<=0){clearInterval(timer);end()}},1000)}
+function opt(parent,text,fn){const b=document.createElement("button");b.textContent=text;b.onclick=()=>fn(b);parent.appendChild(b)}
+
+function home(msg){
+ clearInterval(timer);score=0;$("#rnd").textContent="";$("#time").textContent="";$("#score").textContent="";
+ $("#main").innerHTML='<h1>Word Sprint</h1><p>Round 1: tap every word that describes the picture. 5 pictures, 15 seconds each.<br>Round 2: synonym, antonym and missing word. 60 seconds.<br>Right answer +10, wrong answer −5. You get one chance.</p><input id="nm" maxlength="30" placeholder="Your name" autocomplete="off"><div id="err">'+esc(msg||"")+'</div><button class="go" id="go">Start</button><br><button id="lb">Leaderboard</button><br><button class="link" id="rs">Reset all scores (teacher)</button>';
+ $("#go").onclick=()=>{const n=$("#nm").value.trim();
+  if(!n)return home("Please type your name.");
+  if(board().some(r=>r.name.toLowerCase()===n.toLowerCase()))return home("This name has already played.");
+  player=n;score=0;$("#score").textContent="Score: 0";round1()};
+ $("#lb").onclick=()=>showBoard(false);
+ let armed=false;$("#rs").onclick=function(){
+  if(!armed){armed=true;this.textContent="Click again to delete every score";setTimeout(()=>{armed=false;this.textContent="Reset all scores (teacher)"},4000)}
+  else{try{Object.keys(localStorage).filter(x=>x.startsWith(KEY)).forEach(x=>localStorage.removeItem(x))}catch(e){}save([]);home()}}}
+
+function deckFor(name,n,c){const key=KEY+name+c;let d;try{d=JSON.parse(localStorage.getItem(key)||"null")}catch(e){d=null}
+ if(!Array.isArray(d)||d.length!==n){d=shuf([...Array(n).keys()]);try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}}
+ return d}
+function pick(name,bank,size){const k=board().length*size,c=Math.floor(k/bank.length),d=deckFor(name,bank.length,c);
+ return Array.from({length:size},(_,n)=>bank[d[(k+n)%bank.length]])}
+function round1(){
+ $("#rnd").textContent="Round 1";
+ const order=pick("P",pics,5);let i=0;
+ function show(){
+  if(i>=order.length){clearInterval(timer);return round2()}
+  const o=order[i++],id=i;let found=0;
+  $("#main").innerHTML='<div class="note">Picture '+i+' of '+order.length+'</div><div id="pic">'+o.p+'</div><div id="cards"></div>';
+  shuf([...o.good,...o.bad]).forEach(w=>opt($("#cards"),w,b=>{
+   b.disabled=true;
+   if(o.good.includes(w)){b.className="ok";setScore(10);if(++found===o.good.length)setTimeout(()=>{if(id===i)show()},500)}
+   else{b.className="no";setScore(-5)}}));
+  opt($("#cards"),"Skip",show);
+  run(15,show)}
+ show()}
+
+function round2(){
+ $("#rnd").textContent="Round 2";const qs=[];
+ pick("W",tasks,8).forEach(t=>{
+  qs.push({q:'Synonym of "'+t.w+'"?',o:t.syn,a:t.sa});
+  qs.push({q:'Antonym of "'+t.w+'"?',o:t.ant,a:t.aa});
+  qs.push({q:t.gap,o:t.go,a:t.ga})});
+ const all=shuf(qs);let i=0,over=false;
+ function show(){
+  if(over)return;
+  if(i>=all.length){clearInterval(timer);return finish()}
+  const q=all[i++];
+  $("#main").innerHTML='<div class="note">Question '+i+' of '+all.length+'</div><div class="q"></div><div id="opts"></div>';
+  document.querySelector(".q").textContent=q.q;
+  shuf(q.o).forEach(w=>opt($("#opts"),w,b=>{
+   if(w===q.a){b.className="ok";setScore(10)}else{b.className="no";setScore(-5)}
+   document.querySelectorAll("#opts button").forEach(x=>x.disabled=true);
+   setTimeout(show,350)}))}
+ show();run(60,()=>{over=true;finish()})}
+
+function finish(){
+ clearInterval(timer);const b=board();b.push({name:player,score:score});save(b);showBoard(true)}
+
+function showBoard(mine){
+ $("#rnd").textContent="";$("#time").textContent="";
+ const all=board().sort((a,b)=>b.score-a.score);
+ const rows=all.slice(0,10).map((r,i)=>'<tr'+(mine&&r.name===player&&r.score===score?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+r.score+'</td></tr>').join("");
+ const rank=all.findIndex(r=>r.name===player)+1;
+ $("#main").innerHTML=(mine?'<h1>Time is up!</h1><h2>'+esc(player)+', your score: '+score+'</h2>'+(rank>10?'<p>Your rank: '+rank+'</p>':''):'')+'<h3>Leaderboard</h3><div class="tw"><table><tr><th>#</th><th>Name</th><th>Score</th></tr>'+rows+'</table></div><br><button class="go" id="go">'+(mine?'Next student':'Back')+'</button>';
+ $("#go").onclick=()=>home()}
+
+home();
+</script></body></html>
